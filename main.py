@@ -1,107 +1,199 @@
+import tkinter as tk
 import random
 
-# Lista de palabras que puede seleccionar el juego
-PALABRAS = [
-    "python",
-    "computadora",
-    "software",
-    "teclado",
-    "programacion",
-    "ingenieria"
-]
-
-# Cantidad máxima de intentos permitidos
+PALABRAS = {
+    "Basico": ["casa", "perro", "gato", "mesa", "libro"],
+    "Medio": ["teclado", "escuela", "ventana", "celular", "musica"],
+    "Dificil": ["programacion", "computadora", "ingenieria",
+                "desarrollo", "electricidad"]
+}
 MAX_INTENTOS = 6
 
+nivel_actual = ""
+palabra_secreta = ""
+letras_adivinadas = []
+letras_utilizadas = []
+intentos = MAX_INTENTOS
 
-def seleccionar_palabra():
-    """Selecciona una palabra aleatoria de la lista."""
-    return random.choice(PALABRAS)
+ventana = tk.Tk()
+ventana.title("Juego del Ahorcado")
+ventana.geometry("560x650")
+ventana.resizable(False, False)
+
+etiqueta_palabra = None
+etiqueta_intentos = None
+etiqueta_letras = None
+etiqueta_mensaje = None
+entrada = None
+lienzo = None
 
 
-def mostrar_palabra(palabra, letras_adivinadas):
-    """Muestra las letras descubiertas y oculta las restantes."""
+def limpiar_ventana():
+    for elemento in ventana.winfo_children():
+        elemento.destroy()
+
+
+def bienvenida():
+    limpiar_ventana()
+    tk.Label(ventana, text="JUEGO DEL AHORCADO",
+             font=("Arial", 24, "bold")).pack(pady=55)
+    tk.Label(ventana, text="Adivina la palabra antes de quedarte sin intentos.",
+             font=("Arial", 12)).pack(pady=15)
+    tk.Button(ventana, text="INGRESAR", width=22,
+              command=seleccionar_nivel).pack(pady=15)
+    tk.Button(ventana, text="SALIR", width=22,
+              command=ventana.destroy).pack(pady=10)
+
+
+def seleccionar_nivel():
+    limpiar_ventana()
+    tk.Label(ventana, text="SELECCIONA UN NIVEL",
+             font=("Arial", 21, "bold")).pack(pady=40)
+    tk.Button(ventana, text="BASICO", width=22,
+              command=lambda: iniciar_juego("Basico")).pack(pady=12)
+    tk.Button(ventana, text="MEDIO", width=22,
+              command=lambda: iniciar_juego("Medio")).pack(pady=12)
+    tk.Button(ventana, text="DIFICIL", width=22,
+              command=lambda: iniciar_juego("Dificil")).pack(pady=12)
+    tk.Button(ventana, text="VOLVER", command=bienvenida).pack(pady=25)
+
+
+def mostrar_palabra():
     resultado = ""
-
-    # Recorre cada letra de la palabra secreta
-    for letra in palabra:
+    for letra in palabra_secreta:
         if letra in letras_adivinadas:
             resultado += letra + " "
         else:
             resultado += "_ "
-
-    return resultado.strip()
-
-
-def solicitar_letra(letras_utilizadas):
-    """Solicita una letra y comprueba que la entrada sea válida."""
-    while True:
-        letra = input("\nIngresa una letra: ").lower().strip()
-
-        # Comprueba que se haya escrito una sola letra
-        if len(letra) != 1 or not letra.isalpha():
-            print("Entrada no válida. Ingresa solamente una letra.")
-        elif letra in letras_utilizadas:
-            print("Ya ingresaste esa letra. Intenta con otra.")
-        else:
-            return letra
+    etiqueta_palabra.config(text=resultado.strip())
 
 
-def jugar_partida():
-    """Controla el desarrollo de una partida."""
-    palabra_secreta = seleccionar_palabra()
+def dibujar_ahorcado():
+    lienzo.delete("all")
+    lienzo.create_line(35, 255, 195, 255, width=4)
+    lienzo.create_line(75, 255, 75, 25, width=4)
+    lienzo.create_line(75, 25, 165, 25, width=4)
+    lienzo.create_line(165, 25, 165, 55, width=4)
+    errores = MAX_INTENTOS - intentos
+    if errores >= 1:
+        lienzo.create_oval(145, 55, 185, 95, width=3)
+    if errores >= 2:
+        lienzo.create_line(165, 95, 165, 165, width=3)
+    if errores >= 3:
+        lienzo.create_line(165, 112, 130, 140, width=3)
+    if errores >= 4:
+        lienzo.create_line(165, 112, 200, 140, width=3)
+    if errores >= 5:
+        lienzo.create_line(165, 165, 135, 210, width=3)
+    if errores >= 6:
+        lienzo.create_line(165, 165, 195, 210, width=3)
+
+
+def actualizar_juego():
+    mostrar_palabra()
+    dibujar_ahorcado()
+    etiqueta_intentos.config(text="Intentos restantes: " + str(intentos))
+    texto = ", ".join(letras_utilizadas) if letras_utilizadas else "Ninguna"
+    etiqueta_letras.config(text="Letras utilizadas: " + texto)
+
+
+def iniciar_juego(nivel):
+    global nivel_actual, palabra_secreta
+    global letras_adivinadas, letras_utilizadas, intentos
+    global etiqueta_palabra, etiqueta_intentos, etiqueta_letras
+    global etiqueta_mensaje, entrada, lienzo
+
+    nivel_actual = nivel
+    palabra_secreta = random.choice(PALABRAS[nivel_actual])
     letras_adivinadas = []
     letras_utilizadas = []
     intentos = MAX_INTENTOS
 
-    print("\n========== JUEGO DEL AHORCADO ==========")
-    print("Adivina la palabra ingresando una letra a la vez.")
+    limpiar_ventana()
+    tk.Label(ventana, text="JUEGO DEL AHORCADO",
+             font=("Arial", 21, "bold")).pack(pady=10)
+    tk.Label(ventana, text="Nivel: " + nivel_actual,
+             font=("Arial", 12)).pack(pady=3)
 
-    # El ciclo continúa mientras queden intentos y no se complete la palabra
-    while intentos > 0:
-        print("\nPalabra:", mostrar_palabra(palabra_secreta, letras_adivinadas))
-        print("Intentos restantes:", intentos)
-        print("Letras utilizadas:", ", ".join(letras_utilizadas) if letras_utilizadas else "Ninguna")
+    etiqueta_palabra = tk.Label(ventana, text="", font=("Arial", 23, "bold"))
+    etiqueta_palabra.pack(pady=12)
+    etiqueta_intentos = tk.Label(ventana, text="", font=("Arial", 12))
+    etiqueta_intentos.pack(pady=3)
+    etiqueta_letras = tk.Label(ventana, text="Letras utilizadas: Ninguna",
+                               font=("Arial", 10), wraplength=500)
+    etiqueta_letras.pack(pady=5)
 
-        letra = solicitar_letra(letras_utilizadas)
-        letras_utilizadas.append(letra)
+    lienzo = tk.Canvas(ventana, width=240, height=275, bg="white")
+    lienzo.pack(pady=8)
 
-        # Comprueba si la letra ingresada pertenece a la palabra
-        if letra in palabra_secreta:
-            print("¡Correcto! La letra se encuentra en la palabra.")
-            letras_adivinadas.append(letra)
-        else:
-            print("La letra no se encuentra en la palabra.")
-            intentos -= 1
+    tk.Label(ventana, text="Escribe una letra:", font=("Arial", 11)).pack()
+    entrada = tk.Entry(ventana, font=("Arial", 16), width=8, justify="center")
+    entrada.pack(pady=5)
+    entrada.bind("<Return>", comprobar_letra)
+    entrada.focus_set()
 
-        # Comprueba si todas las letras de la palabra fueron descubiertas
-        if all(letra_secreta in letras_adivinadas for letra_secreta in palabra_secreta):
-            print("\n¡Felicidades! Has ganado.")
-            print("La palabra era:", palabra_secreta)
-            return
-
-    # Si se terminan los intentos, el jugador pierde
-    print("\nTe has quedado sin intentos. Has perdido.")
-    print("La palabra correcta era:", palabra_secreta)
-
-
-def main():
-    """Inicia el programa y permite repetir las partidas."""
-    while True:
-        jugar_partida()
-
-        respuesta = input("\n¿Deseas jugar nuevamente? (s/n): ").lower().strip()
-
-        if respuesta == "s":
-            print("\nPreparando una nueva partida...")
-        elif respuesta == "n":
-            print("\nGracias por jugar. ¡Hasta pronto!")
-            break
-        else:
-            print("Respuesta no válida. El juego finalizará.")
-            break
+    tk.Button(ventana, text="COMPROBAR LETRA",
+              command=comprobar_letra).pack(pady=5)
+    etiqueta_mensaje = tk.Label(ventana, text="", font=("Arial", 11),
+                                wraplength=500)
+    etiqueta_mensaje.pack(pady=7)
+    tk.Button(ventana, text="VOLVER AL MENU",
+              command=seleccionar_nivel).pack(pady=5)
+    actualizar_juego()
 
 
-# Punto de entrada del programa
-if __name__ == "__main__":
-    main()
+def comprobar_letra(evento=None):
+    global intentos
+    letra = entrada.get().lower().strip()
+    entrada.delete(0, tk.END)
+
+    if len(letra) != 1 or not letra.isalpha():
+        etiqueta_mensaje.config(
+            text="Entrada no valida. Escribe solamente una letra.", fg="red")
+        return
+
+    if letra in letras_utilizadas:
+        etiqueta_mensaje.config(
+            text="Esa letra ya fue ingresada. Prueba con otra.", fg="red")
+        return
+
+    letras_utilizadas.append(letra)
+    if letra in palabra_secreta:
+        letras_adivinadas.append(letra)
+        etiqueta_mensaje.config(
+            text="Correcto. La letra esta en la palabra.", fg="green")
+    else:
+        intentos -= 1
+        etiqueta_mensaje.config(
+            text="La letra no se encuentra en la palabra.", fg="red")
+
+    actualizar_juego()
+
+    if all(letra_secreta in letras_adivinadas
+           for letra_secreta in palabra_secreta):
+        resultado(True)
+    elif intentos == 0:
+        resultado(False)
+
+
+def resultado(gano):
+    limpiar_ventana()
+    if gano:
+        titulo, color = "¡FELICIDADES! HAS GANADO", "green"
+    else:
+        titulo, color = "HAS PERDIDO", "red"
+
+    tk.Label(ventana, text=titulo, font=("Arial", 22, "bold"),
+             fg=color).pack(pady=35)
+    tk.Label(ventana, text="La palabra era: " + palabra_secreta,
+             font=("Arial", 16)).pack(pady=15)
+    tk.Button(ventana, text="JUGAR NUEVAMENTE", width=25,
+              command=lambda: iniciar_juego(nivel_actual)).pack(pady=12)
+    tk.Button(ventana, text="CAMBIAR DE NIVEL", width=25,
+              command=seleccionar_nivel).pack(pady=12)
+    tk.Button(ventana, text="SALIR", width=25,
+              command=ventana.destroy).pack(pady=12)
+
+
+bienvenida()
+ventana.mainloop()

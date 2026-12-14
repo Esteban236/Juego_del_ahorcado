@@ -1,0 +1,40 @@
+# Juego del Ahorcado
+
+## Nombre del proyecto
+Juego del Ahorcado con interfaz gráfica en Python.
+
+## Integrantes
+- Wilson Quinchimbla
+
+## Objetivo del sistema
+Desarrollar un juego interactivo que permita descubrir una palabra secreta mediante el ingreso de letras, utilizando una interfaz gráfica sencilla y tres niveles de dificultad. El sistema aplica variables, listas, selección aleatoria, condicionales y funciones.
+
+## Descripción de funcionalidades
+1. Pantalla de bienvenida con opciones para ingresar o salir.
+2. Selección de nivel: Básico, Medio o Difícil.
+3. Selección aleatoria de una palabra según el nivel.
+4. Visualización de letras acertadas y espacios ocultos.
+5. Validación de una sola letra alfabética.
+6. Detección de letras repetidas.
+7. Control de seis intentos y dibujo progresivo del ahorcado.
+8. Detección de victoria o derrota.
+9. Opciones para jugar nuevamente, cambiar de nivel o salir.
+
+## Palabras por nivel
+- Básico: casa, perro, gato, mesa, libro.
+- Medio: teclado, escuela, ventana, celular, musica.
+- Difícil: programacion, computadora, ingenieria, desarrollo, electricidad.
+
+## Tecnologías
+Python 3, Tkinter y random.
+
+## Ejecución
+Desde la terminal, dentro de la carpeta del proyecto, ejecutar:
+`python ahorcado.py`
+
+## Diagramas
+- `diagrama_funcionalidad.png`: flujo general del juego.
+- `diagrama_arquitectura.png`: arquitectura conceptual en capas.
+
+## Fecha
+12 de diciembre de 2026.
